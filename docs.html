@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>QR Router AK — التوثيق | Eng Amer Karim</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="assets/app.css" />
+<style>
+  .doc { max-width: 880px; margin: 0 auto; padding: 34px 18px 70px; }
+  .doc h1 { font-size: clamp(1.5rem, 3vw, 2.2rem); margin-bottom: 6px; }
+  .doc .sub { color: var(--mut); margin: 0 0 24px; }
+  .doc h2 { font-size: 1.12rem; margin: 30px 0 10px; border-inline-start: 3px solid var(--lime); padding-inline-start: 12px; }
+  .doc code { background: var(--card2); border: 1px solid var(--ln); border-radius: 6px; padding: 1px 6px; direction: ltr; display: inline-block; font-size: .86em; }
+  .doc pre { background: var(--card); border: 1px solid var(--ln); border-radius: 12px; padding: 14px; direction: ltr; text-align: left; overflow: auto; font-size: .82rem; }
+  .doc table { width: 100%; border-collapse: collapse; font-size: .88rem; margin: 10px 0 18px; }
+  .doc th, .doc td { border-bottom: 1px solid var(--ln); padding: 8px; text-align: start; }
+  .doc th { color: var(--mut); font-size: .78rem; }
+  .doc .note { background: var(--card); border: 1px solid var(--ln); border-inline-start: 3px solid var(--gold); border-radius: 10px; padding: 12px 14px; color: var(--mut); font-size: .9rem; }
+</style>
+</head>
+<body data-theme="dark">
+<header class="bar">
+  <div class="identity">
+    <div><strong>Eng Amer Karim</strong><span>باني المشروع</span></div>
+    <img src="assets/amer.png" alt="Eng Amer Karim" width="40" height="40" />
+  </div>
+  <div class="brand">
+    <svg viewBox="0 0 48 48" width="26" height="26"><g fill="currentColor"><rect x="8" y="8" width="12" height="12"/><rect x="28" y="8" width="12" height="12"/><rect x="8" y="28" width="12" height="12"/><rect x="24" y="24" width="5" height="5"/></g></svg>
+    <div><strong>QR Router AK</strong><span>Documentation</span></div>
+  </div>
+</header>
+
+<article class="doc">
+  <a href="index.html" style="display:inline-block;margin-bottom:14px">← رجوع</a>
+  <h1>كيف يُبنى كود QR من الصفر</h1>
+  <p class="sub">لا مكتبة QR في هذا المشروع. كل موديول يُحسب هنا، والنتيجة مطابقة تمامًا للمكتبات المرجعية — مُتحقَّق منها آليًا.</p>
+
+  <h2>1. الترميز</h2>
+  <p>الوضع المستخدم هو <b>Byte</b>: مؤشّر الوضع <code>0100</code>، ثم طول المحتوى بالبايتات (8 بت للإصدارات 1–9، و16 بت من 10)، ثم البايتات نفسها. بعدها بتات إنهاء (حتى 4)، ثم حشو للأصفار حتى حدود البايت، ثم بايتات الحشو <code>0xEC</code> و<code>0x11</code> بالتبادل حتى سعة الإصدار.</p>
+
+  <h2>2. تصحيح الخطأ</h2>
+  <p>رموز Reed–Solomon تُحسب على حقل جالوا <code>GF(256)</code> بكثير الحدود <code>0x11D</code>. لكل مستوى تصحيح عدد ثابت من رموز التصحيح لكل كتلة:</p>
+  <table>
+    <thead><tr><th>الإصدار</th><th>L</th><th>M</th><th>Q</th><th>H</th></tr></thead>
+    <tbody>
+      <tr><td>1–5</td><td>7, 10, 15, 20, 26</td><td>10, 16, 26, 18, 24</td><td>13, 22, 18, 26, 18</td><td>17, 28, 22, 16, 22</td></tr>
+      <tr><td>6–10</td><td>18, 20, 24, 30, 18</td><td>16, 18, 22, 22, 26</td><td>24, 18, 22, 20, 24</td><td>28, 26, 26, 24, 28</td></tr>
+    </tbody>
+  </table>
+  <p>البيانات تُقسَّم كتلًا. عندما لا تنقسم بالتساوي، <b>الكتل الأقصر تأتي أولًا</b> والكتل الأخيرة تأخذ كودًا إضافيًا — وهذا الترتيب هو ما يجعل التشابك (interleaving) صحيحًا.</p>
+
+  <h2>3. الترتيب والتشابك</h2>
+  <p>تُقرأ أكواد البيانات من الكتل بالتبادل عمودًا بعمود، ثم أكواد التصحيح بالطريقة نفسها. أي خطأ في ترتيب الكتل يفسد الكود بالكامل — وهو بالضبط ما كشفه الاختبار في الإصدار 5.</p>
+
+  <h2>4. المصفوفة</h2>
+  <ul>
+    <li>أنماط البحث الثلاثة (7×7) في الأركان مع الفواصل.</li>
+    <li>أنماط المحاذاة حسب جدول كل إصدار.</li>
+    <li>أنماط التوقيت في الصف والعمود السادس.</li>
+    <li>معلومات التنسيق (15 بت، BCH بكثير الحدود <code>0x537</code> ثم XOR بـ<code>0x5412</code>).</li>
+    <li>معلومات الإصدار (18 بت، BCH بكثير الحدود <code>0x1F25</code>) للإصدارات 7 فأعلى.</li>
+    <li>الموديول الداكن الثابت عند <code>(size−8, 8)</code>.</li>
+  </ul>
+
+  <h2>5. الأقنعة</h2>
+  <p>ثمانية أقنعة تُطبَّق على خلايا البيانات فقط، ويُحسب لكل منها جزاء بأربع قواعد: سلاسل من خمسة أو أكثر (3 + الزيادة)، مربعات 2×2 متشابهة (3 لكل واحد)، أنماط تشبه أنماط البحث (40 لكل واحد)، وانحراف نسبة الموديولات الداكنة عن 50% (10 لكل 5%). الأقل جزاءً هو المختار.</p>
+
+  <h2>6. التحقق</h2>
+  <p>سكربت <code>verify.mjs</code> يقارن مصفوفة كل إصدار (1–10) عند كل مستوى (L/M/Q/H) بمكتبة مرجعية، موديول بموديول. النتيجة الحالية: <b>40 من 40 مطابقة تامة</b>.</p>
+  <pre>node verify.mjs
+v 1  L:ok  M:ok  Q:ok  H:ok
+...
+v10  L:ok  M:ok  Q:ok  H:ok
+passed 40, failed 0</pre>
+
+  <h2>7. الروابط الديناميكية</h2>
+  <p>كل رابط يأخذ معرّفًا ثابتًا من ستة أحرف. الكود يحتوي رابط الموقع ثم <code>#/r/&lt;id&gt;</code>. عند فتح الرابط يبحث الموقع عن الوجهة في <code>localStorage</code> أولًا، ثم في <code>links.json</code> المرفوع بجوار الصفحة، ثم يحوّل.</p>
+  <p>«صدّر links.json» ينتج الملف الذي ترفعه مع الموقع ليعمل الكود مع أي شخص، لا على جهازك فقط.</p>
+
+  <h2>8. حدود</h2>
+  <ul>
+    <li>وضع Byte فقط — لا يوجد ترميز رقمي أو أبجدي، لذلك كود الأرقام الطويلة قد يأخذ إصدارًا أكبر من اللازم.</li>
+    <li>أقصى إصدار 10 (57×57 موديول).</li>
+    <li>لا يوجد شعار في منتصف الكود، لأن ذلك يحتاج مستوى تصحيح H وحساب تعتيم إضافي.</li>
+  </ul>
+  <p class="note">الكود المطبوع لا يتغيّر أبدًا: المعرّف ثابت، والوجهة هي التي تتغيّر. هذا هو الفرق بين كود QR عادي وكود يمكن إعادة توجيهه لاحقًا.</p>
+</article>
+
+<footer class="foot">
+  <div><strong>QR Router AK</strong><span>مشروع من مشاريع Eng Amer Karim</span></div>
+  <div class="links"><a href="index.html">المولّد</a><a href="https://eng-amer-karim.vercel.app/" target="_blank" rel="noopener">الموقع الرئيسي</a></div>
+</footer>
+</body>
+</html>
