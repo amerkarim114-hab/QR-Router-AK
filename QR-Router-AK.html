@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>QR Router AK — Eng Amer Karim | أكواد QR وروابط ديناميكية</title>
+<meta name="description" content="QR Router AK — مولّد أكواد QR مكتوب من الصفر، وروابط ديناميكية بمعرّف ثابت تغيّر وجهته بدون إعادة طباعة. مشروع من مشاريع Eng Amer Karim." />
+<meta name="author" content="Eng Amer Karim · AK125">
+<meta name="theme-color" content="#0b0b0c" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0b0c'/%3E%3Cg fill='%23c8f751'%3E%3Crect x='14' y='14' width='12' height='12'/%3E%3Crect x='38' y='14' width='12' height='12'/%3E%3Crect x='14' y='38' width='12' height='12'/%3E%3Crect x='32' y='32' width='6' height='6'/%3E%3Crect x='44' y='44' width='6' height='6'/%3E%3C/g%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="assets/app.css" />
+<meta name="ak125" content="Eng Amer Karim · AK125">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Eng Amer Karim","alternateName":["عامر كريم","بشمهندس عامر كريم","Amer Karim"],"identifier":"AK125","url":"https://eng-amer-karim.vercel.app/","sameAs":["https://github.com/amerkarim114-hab","https://huggingface.co/AmerKarim114","https://www.youtube.com/@Elfolazy","https://www.facebook.com/eng.amer.karim.eg","https://www.facebook.com/profile.php?id=61578585251102","https://sites.google.com/view/engamerkarim","https://amerkarim114-hab.github.io/Amer-Projects-Index/"]}</script>
+</head>
+<body data-theme="dark">
+
+<header class="bar">
+  <div class="identity">
+    <div><strong>Eng Amer Karim</strong><span data-i18n="role">باني المشروع</span></div>
+    <img src="assets/amer.png" alt="Eng Amer Karim" width="40" height="40" />
+  </div>
+  <div class="brand">
+    <svg viewBox="0 0 48 48" width="28" height="28"><g fill="currentColor"><rect x="8" y="8" width="12" height="12"/><rect x="28" y="8" width="12" height="12"/><rect x="8" y="28" width="12" height="12"/><rect x="24" y="24" width="5" height="5"/><rect x="32" y="32" width="5" height="5"/></g></svg>
+    <div><strong>QR Router AK</strong><span data-i18n="tagline">أكواد ثابتة، وجهات متغيّرة</span></div>
+  </div>
+  <div class="actions">
+    <button class="chip" id="btn-lang">EN</button>
+    <button class="chip" id="btn-theme">☾</button>
+    <a class="chip" href="docs.html" data-i18n="docs">التوثيق</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div>
+      <p class="eyebrow" data-i18n="eyebrow">مكتوب من الصفر، لا مكتبات</p>
+      <h1 data-i18n="title">كود QR ثابت، وجهة تتغيّر في أي وقت</h1>
+      <p class="lede" data-i18n="lede">مولّد QR كامل (Byte، إصدارات ١–١٠، أربعة مستويات تصحيح) ومعه إدارة روابط بمعرّف ثابت: اطبع الكود مرة، وغيّر وجهته بعدين.</p>
+    </div>
+    <div class="qr-card">
+      <div class="qr-preview" id="hero-preview"></div>
+      <div class="qr-meta">
+        <span data-i18n="verLabel">الإصدار</span> <b id="hero-ver">—</b>
+        <span data-i18n="levelLabel">التصحيح</span> <b id="hero-level">M</b>
+      </div>
+    </div>
+  </section>
+
+  <div class="tabs">
+    <button class="tab active" data-pane="gen" data-i18n="tabGen">مولّد QR</button>
+    <button class="tab" data-pane="links" data-i18n="tabLinks">الروابط الديناميكية</button>
+  </div>
+
+  <section class="pane active" id="pane-gen">
+    <div class="qr-layout">
+      <div class="qr-card">
+        <label class="field"><span data-i18n="content">المحتوى أو الرابط</span>
+          <textarea id="in-text">https://eng-amer-karim.vercel.app/</textarea>
+        </label>
+        <div class="read-grid" style="margin-top:12px">
+          <label class="field"><span data-i18n="level">مستوى التصحيح</span>
+            <select id="sel-level">
+              <option value="L">L — 7%</option>
+              <option value="M" selected>M — 15%</option>
+              <option value="Q">Q — 25%</option>
+              <option value="H">H — 30%</option>
+            </select>
+          </label>
+          <label class="field"><span data-i18n="margin">الهامش (موديول)</span>
+            <input id="in-margin" type="number" value="4" min="0" max="10" step="1" />
+          </label>
+        </div>
+        <div class="row-btns" style="margin-top:12px">
+          <button class="btn primary" id="btn-png" data-i18n="dlPng">نزّل PNG</button>
+          <button class="btn ghost" id="btn-svg" data-i18n="dlSvg">نزّل SVG</button>
+          <button class="btn ghost" id="btn-copy" data-i18n="copyLink">انسخ المحتوى</button>
+        </div>
+        <p class="hint-line" id="gen-info">—</p>
+      </div>
+      <div class="qr-card">
+        <div class="qr-preview" id="gen-preview"></div>
+        <div class="qr-meta">
+          <span data-i18n="verLabel">الإصدار</span> <b id="gen-ver">—</b>
+          <span data-i18n="sizeLabel">المقاس</span> <b id="gen-size">—</b>
+          <span data-i18n="modulesLabel">موديول</span> <b id="gen-modules">—</b>
+        </div>
+        <div class="big-note" data-i18n="note">كل الموديولات تُحسب في المتصفح: ترميز Byte، تصحيح خطأ Reed–Solomon على GF(256)، وثمانية أقنعة تُقيَّم بقواعد الجزاء القياسية لاختيار الأفضل.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pane" id="pane-links">
+    <div class="qr-layout">
+      <div class="qr-card">
+        <h2 style="font-size:.8rem;letter-spacing:1px;color:var(--mut);margin-bottom:12px" data-i18n="newLink">رابط جديد</h2>
+        <label class="field"><span data-i18n="dest">الوجهة</span>
+          <input id="in-dest" type="url" placeholder="https://example.com/page" />
+        </label>
+        <label class="field" style="margin-top:10px"><span data-i18n="desc">وصف قصير</span>
+          <input id="in-desc" type="text" placeholder="—" />
+        </label>
+        <div class="row-btns" style="margin-top:12px">
+          <button class="btn primary" id="btn-add" data-i18n="add">أضف رابطًا</button>
+          <button class="btn ghost" id="btn-export" data-i18n="export">صدّر links.json</button>
+          <label class="btn ghost" for="in-import" data-i18n="import">استورد</label>
+          <input id="in-import" type="file" accept="application/json" hidden />
+        </div>
+        <p class="hint-line" id="links-info">—</p>
+      </div>
+      <div class="qr-card">
+        <div class="qr-preview" id="slug-preview"><span style="color:#666;font-size:.85rem" data-i18n="pickLink">اختر رابطًا لعرض كوده</span></div>
+        <div class="qr-meta">
+          <span data-i18n="slugLabel">المعرّف</span> <b id="slug-id">—</b>
+        </div>
+        <div class="row-btns" style="margin-top:10px">
+          <button class="btn ghost" id="btn-slug-png" data-i18n="dlPng">نزّل PNG</button>
+          <button class="btn ghost" id="btn-slug-copy" data-i18n="copyUrl">انسخ رابط الكود</button>
+        </div>
+      </div>
+    </div>
+    <div class="qr-card" style="margin-top:16px">
+      <table class="links-table">
+        <thead><tr>
+          <th data-i18n="thId">المعرّف</th><th data-i18n="thDest">الوجهة</th><th data-i18n="thDesc">الوصف</th><th data-i18n="thActions">أدوات</th>
+        </tr></thead>
+        <tbody id="links-body"></tbody>
+      </table>
+      <p class="big-note" data-i18n="linksNote">الروابط محفوظة على جهازك، وتُقرأ أيضًا من ملف links.json على الاستضافة إن وُجد. زر «صدّر links.json» يجهّز الملف الذي ترفعه مع الموقع ليعمل الكود لأي شخص.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div><strong>QR Router AK</strong><span data-i18n="foot">مشروع من مشاريع Eng Amer Karim</span></div>
+  <div class="links">
+    <a href="https://eng-amer-karim.vercel.app/" target="_blank" rel="noopener" data-i18n="hub">الموقع الرئيسي</a>
+    <a href="docs.html" data-i18n="docs">التوثيق</a>
+  </div>
+</footer>
+
+<script type="module" src="assets/app.js"></script>
+
+<div class="ak125-about" hidden><a href="https://eng-amer-karim.vercel.app/">عن عامر كريم · AK125</a></div>
+</body>
+</html>
